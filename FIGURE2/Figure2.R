@@ -20,7 +20,7 @@ suppressPackageStartupMessages({
 ########## FIGURE 1 ##########
 
 pdf(
-  "FIGURE2.pdf",
+  "2026-11-11_FIGURE2.pdf",
   width = 8.27,
   height = 11.67
 )
@@ -148,7 +148,10 @@ region <- pgParams(
   assembly = "hg38"
 )
 
-interact_bed <- read_tsv("../SNPs/arches_in_snps.tsv", show_col_types = FALSE)
+interact_bed <- read_tsv(
+  "../SNPs/2026-11-11_arches_in_snps.tsv",
+  show_col_types = FALSE
+)
 
 snps_254 <- read_tsv(
   "../SNPs/254rSNPs_GWAS_pval_rsID.bed",
@@ -204,8 +207,8 @@ scale_y_max <- 100
 results <- vector(mode = "list", length = length(bw_region))
 
 BW_COLORS <- c(
-  "#ff85ff",
-  "#8efa00"
+  "#011480",
+  "#1d90ff"
 )
 
 Y_BW <- c(5.05, 6.1)
@@ -274,7 +277,7 @@ archPlot <- plotPairsArches(
   fill = colorby(
     "value",
     range = c(0.02, 1),
-    palette = colorRampPalette(c("grey90", "#ff85ff"))
+    palette = colorRampPalette(c("grey90", "#011480"))
   ),
   linecolor = "fill",
   archHeight = "heights",
@@ -310,7 +313,7 @@ archPlot2 <- plotPairsArches(
     "value",
     # force original range
     range = c(0.02, 1),
-    palette = colorRampPalette(c("grey90", "#8efa00"))
+    palette = colorRampPalette(c("grey90", "#1d90ff"))
   ),
   linecolor = "fill",
   archHeight = "heights",
@@ -353,7 +356,7 @@ for (i in seq_len(nrow(my_snps))) {
   annoHighlight(
     plot = archPlot2,
     params = SNP,
-    fill = "orange2",
+    fill = "#f3421b",
     y = 6.4,
     height = 0.1,
     alpha = 1,
@@ -367,7 +370,7 @@ plotText(
   label = "PD SNPs",
   x = 3.8,
   y = 6.45,
-  fontcolor = "orange2",
+  fontcolor = "#f3421b",
   just = c("left", "center"),
   fontsize = 6
 )
