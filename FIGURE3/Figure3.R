@@ -525,7 +525,7 @@ KD.SCARB2.NR2C2.6days <- tibble(
 )
 
 # Stats
-KD.SCARB2.NR2C2.6days.stats = tibble(
+KD.SCARB2.NR2C2.6days.stats <- tibble(
   Sple = c(rep("shNR2C2", 6), rep("shCTRL", 6)),
   Gene = rep(c(rep("NR2C2", 3), rep("SCARB2", 3)), 2),
   Exp = c(
@@ -612,49 +612,89 @@ plotText(
   fontface = "bold"
 )
 
-scarb2_degrouped <- read_tsv("scarb2_degrouped.tsv", show_col_types = FALSE)
-snp_glmm <- read_tsv("snp_glmm.tsv", show_col_types = FALSE)
+### SCARB2 allelic imbalance in neurons time series
 
-scarb2_degrouped |>
-  ggplot(aes(x = sample, y = counts)) +
-  geom_jitter(
-    position = position_dodge(width = 0.45),
-    alpha = 0.6,
-    size = 3,
-    aes(color = nucl, shape = "replicates")
-  ) +
-  stat_summary(
-    fun.data = "mean_sd",
-    aes(color = nucl, shape = "mean + std error"),
-    alpha = 0.6,
-    position = position_dodge(width = 0.45)
+read_tsv(
+  "Gerard_et_al_2026/FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv",
+  show_col_types = FALSE
+) |>
+  select(sample = Sample, adj.p.value = chr4_76213717) |>
+  mutate(sample = str_extract(sample, "^[:alnum:]+")) -> padj_scarb2
+
+read_rds("allele_counts_54.rds") |> 
+  purrr::map(as_tibble, rownames = "sample") |>
+  purrr::list_rbind(names_to = "snp") |>
+  pivot_longer(cols = c(A, C, T, G), names_to = "nt", values_to = "count") |>
+  filter_out(count == 0) |>
+  filter(snp %in% rownames(PDrSNPs_54_het)) |>
+  filter(
+    snp == "chr4_76213717",
+    nt %in% c("A", "G"),
+    str_detect(id, "^WASP")
+  ) |>
+  #unite(col = sample_id, sample, id) |>
+  mutate(
+    nt = replace_values(nt, "A" ~ "PD allele (A)", "G" ~ "Other allele (G)"),
+    sample = factor(
+      sample,
+      levels = c(
+        "D50",
+        "D30",
+        "D15",
+        "smNPC"
+      )
+    )
+  ) |> #write_tsv("scarb2_allel_counts.tsv")
+  ggplot(aes(y = sample, x = count, fill = nt)) +
+  geom_col(position = "fill") +
+  scale_x_continuous(
+    expand = expansion(mult = c(0, 0.05)),
+    labels = scales::label_percent()
   ) +
   geom_text(
-    data = snp_glmm,
-    aes(sample, x, label = scales::label_pvalue(add_p = TRUE)(padj)),
-    nudge_y = 20,
-    nudge_x = 0.4,
-    size = 2.5
+    aes(label = count),
+    position = position_fill(vjust = 0.5),
+    color = "white",
+    size = 4.5
   ) +
-  scale_colour_manual(values = c("red2", "grey60")) +
-  scale_y_continuous(expand = expansion(mult = c(0.02, 0.05))) +
-  scale_x_discrete(expand = expansion(mult = c(0.1, 0.2))) +
-  scale_shape_manual(values = c(19, 4)) +
-  guides(
-    color = guide_legend(
-      override.aes = list(shape = c(16)),
-      position = "inside"
+  geom_text(
+    data = padj_scarb2,
+    aes(
+      y = sample,
+      x = 1.02,
+      label = paste0("p = ", scales::pvalue(adj.p.value))
     ),
-    shape = guide_legend(position = "inside")
+    hjust = 0,
+    inherit.aes = FALSE,
+    size = 4.5
   ) +
-  theme_classic(10) +
-  theme(legend.position.inside = c(0.92, 0.87)) +
-  labs(
-    x = NULL,
-    colour = "Allele",
-    shape = NULL,
-    caption = "adjusted pvalues (GLMM binomial)"
-  ) -> scarb3_plot
+  annotate(
+    "text",
+    x = 1.13,
+    y = 4.65,
+    label = "adj. p-value",
+    hjust = 0.5,
+    size = 4.5,
+    fontface = "plain"
+  ) +
+  annotate(
+    "segment",
+    x = 1.01,
+    xend = 1.25,
+    y = 4.42,
+    yend = 4.42,
+    linewidth = 0.5
+  ) +
+  geom_vline(xintercept = 0.5, linetype = "dashed") +
+  scale_fill_manual(values = c("red2", "grey60")) +
+  theme_classic(12) +
+  theme(
+    legend.position = "top",
+    plot.margin = margin(r = 70, l = 5, b = 10, t = 5),
+    legend.margin = margin(t = 0, r = 0, b = -10, l = 0)
+  ) +
+  coord_cartesian(xlim = c(0, 1), clip = "off") +
+  labs(y = NULL, x = "SCARB2 allele frequency", fill = NULL) -> scarb3_plot
 
 plotGG(
   plot = scarb3_plot,

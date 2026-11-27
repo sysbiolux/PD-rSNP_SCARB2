@@ -445,7 +445,7 @@ searchArea_254 <- makeGRangesFromDataFrame(PD_rSNPs_254,
                                            keep.extra.columns = TRUE)
 
 reads_254 <- impBamGAL(UserDir = "ATAC_BAMs", 
-                       files = c("D15_pos.sorted.bam", "D30_pos.sorted.bam", "D50_pos.sorted.bam" , "smNPC.sorted.bam"),
+                       files = c("D15_het55_merge_rmdup_sort.bam", "D30_het55_merge_rmdup_sort.bam", "D50_het55_merge_rmdup_sort.bam" , "smNPC_het55_merge_rmdup_sort.bam"),
                        searchArea = searchArea_254, 
                        verbose = TRUE)
 
@@ -578,7 +578,7 @@ allele_counts <- getAlleleCounts(BamList = reads_254,
                                  verbose = TRUE)
 
 allele_counts_54 <- allele_counts[names(allele_counts) %in% rownames(PDrSNPs_54_het)]
-
+write_rds(allele_counts_54, "allele_counts_54.rds")
 
 # And make it a ASet object back and proceed with a chi-squared test
 PDrSNPs_54_het.ASE <- ASEsetFromCountList(searchArea.0.1, allele_counts_54, verbose = TRUE)
@@ -590,8 +590,52 @@ PDrSNPs_54_het.ASE.chisq <- chisq.test(PDrSNPs_54_het.ASE) |>
 # Consider that a PD-rSNP lead to allelic imbalance if at least one sample (smNPC, mDAN-D15, mDAN-D30, mDAN-D50) shows allelic imbalance
 PDrSNPs_54_het.ASE.chisq |> 
   select_if(\(x) any(x < 0.05))
-# 46 among 54 PD-rSNPs show allelic imbalance
+# 44 among 54 PD-rSNPs show allelic imbalance before correction for multiple testing
 write_tsv(PDrSNPs_54_het.ASE.chisq, "Gerard_et_al_2026/FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv")
+```
+
+
+### PD SNPs with allelic imbalance
+
+``` r
+PDrSNPs_54_het.ASE.chisq |>
+  pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
+  slice_min(n = 1, order_by = p.value, by = snp) |>
+  arrange(p.value) |>
+  mutate(
+    cum_dist = cume_dist(p.value),
+    adj.p.value = p.adjust(p.value)
+  ) -> adj_PD_chisq
+pct <- (nrow(filter(adj_PD_chisq, adj.p.value < 0.05)) / 54 * 100) |> round(0)
+adj_PD_chisq |>
+  ggplot(aes(x = adj.p.value, y = cum_dist, colour = adj.p.value < 0.05)) +
+  scale_color_manual(values = c("black", "red")) +
+  annotate(
+    geom = "segment",
+    x = 0.05,
+    xend = 0.05,
+    y = 0,
+    yend = 0.75,
+    linetype = "dashed",
+    colour = "red"
+  ) +
+  geom_point() +
+  annotate(
+    geom = "text",
+    label = paste0(pct, "%"),
+    x = 0.04,
+    y = 0.8,
+    colour = "red"
+  ) +
+  theme_classic() +
+  guides(colour = guide_legend(position = "inside")) +
+  theme(legend.position.inside = c(0.5, 0.4)) +
+  labs(
+    x = "Chi-square adjusted p-values",
+    y = "Cumulative distribution",
+    colour = "padj < 0.05",
+    title = "Allelic imbalance of the 54 PD-SNPs"
+  )
 ```
 
 ## Manhattan plot
