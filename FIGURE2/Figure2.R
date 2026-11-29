@@ -401,7 +401,7 @@ plotText(
   fontface = "bold"
 )
 PDrSNPs_54_het.ASE.chisq <- read_tsv(
-  "PDrSNPs_54_het.ASE.chisq.tsv",
+  "FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv",
   show_col_types = FALSE
 )
 
@@ -409,20 +409,45 @@ PDrSNPs_54_het.ASE.chisq |>
   pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
   slice_min(n = 1, order_by = p.value, by = snp) |>
   arrange(p.value) |>
-  mutate(cum_dist = cume_dist(p.value), p.value = p.adjust(p.value)) |>
-  ggplot(aes(x = p.value, y = cum_dist, colour = p.value < 0.05)) +
+  mutate(
+    cum_dist = cume_dist(p.value),
+    adj.p.value = p.adjust(p.value, method = "BH")
+  ) -> adj_PD_chisq
+pct <- ((PDrSNPs_54_het.ASE.chisq |>
+    pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
+    mutate(adj.p.value = p.adjust(p.value, method = "BH")) |> 
+    slice_min(order_by = p.value, n = 1, by = snp) |>
+    filter(adj.p.value < 0.05) |> 
+    nrow()) /  54 *  100) |>
+  round(0)
+adj_PD_chisq |>
+  ggplot(aes(x = adj.p.value, y = cum_dist, colour = adj.p.value < 0.05)) +
   scale_color_manual(values = c("black", "red")) +
+  annotate(
+    geom = "segment",
+    x = 0.05,
+    xend = 0.05,
+    y = 0,
+    yend = 0.85,
+    linetype = "dashed",
+    colour = "red"
+  ) +
   geom_point() +
-  annotate(geom = "text", label = "74%", x = 0.03, y = 0.95, colour = "red") +
-  geom_vline(xintercept = 0.05, linetype = "dashed", colour = "red") +
+  annotate(
+    geom = "text",
+    label = paste0(pct, "%"),
+    x = 0.03,
+    y = 0.9,
+    colour = "red"
+  ) +
+  theme_classic() +
   guides(colour = guide_legend(position = "inside")) +
-  theme_classic(7) +
   theme(legend.position.inside = c(0.5, 0.4)) +
   labs(
-    x = "Chi-square adjusted p-values",
+    x = "Chi-square adjusted p-values (BH)",
     y = "Cumulative distribution",
     colour = "padj < 0.05",
-    title = "Allelic imbalance\nof the 54 PD-SNPs"
+    title = "Allelic imbalance of the 54 PD-SNPs"
   ) -> snp_imbalance
 
 plotGG(

@@ -588,9 +588,12 @@ PDrSNPs_54_het.ASE.chisq <- chisq.test(PDrSNPs_54_het.ASE) |>
   mutate(Sample = colnames(PDrSNPs_54_het.ASE), .before = 1)
 
 # Consider that a PD-rSNP lead to allelic imbalance if at least one sample (smNPC, mDAN-D15, mDAN-D30, mDAN-D50) shows allelic imbalance
-PDrSNPs_54_het.ASE.chisq |> 
-  select_if(\(x) any(x < 0.05))
-# 44 among 54 PD-rSNPs show allelic imbalance before correction for multiple testing
+PDrSNPs_54_het.ASE.chisq |>
+  pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
+  mutate(adj.p.value = p.adjust(p.value, method = "BH")) |>
+  filter(adj.p.value < 0.05) |>
+  dplyr::count(snp)
+# 42 among 54 PD-rSNPs show allelic imbalance before correction for multiple testing
 write_tsv(PDrSNPs_54_het.ASE.chisq, "Gerard_et_al_2026/FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv")
 ```
 
@@ -604,9 +607,15 @@ PDrSNPs_54_het.ASE.chisq |>
   arrange(p.value) |>
   mutate(
     cum_dist = cume_dist(p.value),
-    adj.p.value = p.adjust(p.value)
+    adj.p.value = p.adjust(p.value, method = "BH")
   ) -> adj_PD_chisq
-pct <- (nrow(filter(adj_PD_chisq, adj.p.value < 0.05)) / 54 * 100) |> round(0)
+pct <- ((PDrSNPs_54_het.ASE.chisq |>
+    pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
+    mutate(adj.p.value = p.adjust(p.value, method = "BH")) |> 
+    slice_min(order_by = p.value, n = 1, by = snp) |>
+    filter(adj.p.value < 0.05) |> 
+    nrow()) /  54 *  100) |>
+  round(0)
 adj_PD_chisq |>
   ggplot(aes(x = adj.p.value, y = cum_dist, colour = adj.p.value < 0.05)) +
   scale_color_manual(values = c("black", "red")) +
@@ -615,7 +624,7 @@ adj_PD_chisq |>
     x = 0.05,
     xend = 0.05,
     y = 0,
-    yend = 0.75,
+    yend = 0.85,
     linetype = "dashed",
     colour = "red"
   ) +
@@ -623,15 +632,15 @@ adj_PD_chisq |>
   annotate(
     geom = "text",
     label = paste0(pct, "%"),
-    x = 0.04,
-    y = 0.8,
+    x = 0.03,
+    y = 0.9,
     colour = "red"
   ) +
   theme_classic() +
   guides(colour = guide_legend(position = "inside")) +
   theme(legend.position.inside = c(0.5, 0.4)) +
   labs(
-    x = "Chi-square adjusted p-values",
+    x = "Chi-square adjusted p-values (BH)",
     y = "Cumulative distribution",
     colour = "padj < 0.05",
     title = "Allelic imbalance of the 54 PD-SNPs"
