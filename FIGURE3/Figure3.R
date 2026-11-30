@@ -617,9 +617,13 @@ plotText(
 read_tsv(
   "Gerard_et_al_2026/FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv",
   show_col_types = FALSE
-) |>
-  select(sample = Sample, adj.p.value = chr4_76213717) |>
-  mutate(sample = str_extract(sample, "^[:alnum:]+")) -> padj_scarb2
+)   pivot_longer(cols = -Sample, names_to = "snp", values_to = "p.value") |>
+  mutate(
+    adj.p.value = p.adjust(p.value, method = "BH"),
+    sample = str_extract(Sample, "^[:alnum:]+")
+  ) |>
+  filter(snp == "chr4_76213717") |>
+  select(sample, adj.p.value) -> padj_scarb2
 
 read_rds("allele_counts_54.rds") |> 
   purrr::map(as_tibble, rownames = "sample") |>
@@ -632,8 +636,7 @@ read_rds("allele_counts_54.rds") |>
     nt %in% c("A", "G"),
     str_detect(id, "^WASP")
   ) |>
-  #unite(col = sample_id, sample, id) |>
-  mutate(
+   mutate(
     nt = replace_values(nt, "A" ~ "PD allele (A)", "G" ~ "Other allele (G)"),
     sample = factor(
       sample,
