@@ -133,25 +133,9 @@ $ hicConvertFormat -m corrected_merged_500kb.h5 --inputFormat h5 --outputFormat 
 $ hicFindTADs -m corrected_merged_10kb.h5 --minDepth 30000 --maxDepth 60000 --numberOfProcessors 16 --outPrefix matrix_10kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
 ```
 
-### calculate PC1
-
-``` bash
-# fanc, version 0.9.23b, bioconda python3.7
-# calculated PC1 values were manually checked to correct the direction of the eigenvector (+ or -) for each chromosome
-$ fanc compartments corrected_merged_500kb.cool corrected_merged_500kb.ab
-$ fanc compartments -v corrected_merged_500kb.ev.txt corrected_merged_500kb.cool corrected_merged_500kb.ab
-
-# fanc plot, for whole chromosomes or selected regions
-# fanc, version 0.9.23b, bioconda python3.7
-# O/E matrix
-$ fancplot -o region_plot.png chrXX:start-end -p triangular -vmin -2 -vmax 2 -c bwr -e corrected_merged_50kb.cool
-$ fancplot -o whole_chromosome_plot.png chrXX -p square -c bwr -e corrected_merged_50kb.cool -vmin -2 -vmax 2
-```
-
-
 ### calculation of intra- or inter- compartment strengths
 
-```
+``` bash
 # pentad, https://github.com/magnitov/pentad, python3.7
 # cis calculation (intra-compartment interactions)
 $ python src/get_pentad_cis.py corrected_merged_500kb.cool corrected_merged_500kb_PC1.txt --out_pref corrected_merged_500kb_cis
@@ -159,27 +143,6 @@ $ python src/plot_pentad.py  corrected_merged_500kb_cis.json --title corrected_m
 # distance calculation (inter-compartment interactions)
 $ python src/get_pentad_distance.py corrected_merged_500kb.cool corrected_merged_500kb_PC1.txt --out_pref corrected_merged_500kb_distance --distance 10 25
 $ python src/plot_pentad.py corrected_merged_500kb_distance.json --title corrected_merged_500kb_distance --out_pref corrected_merged_500kb_distance_plot --vmin "lower limit" --vmax "upper limit"
-```
-
-### PC1 dotplot
-
-RStudio, R version 4.2.1
-
-``` r
-PC1_group_dotplot <- read_csv("PC1_group_dotplot.csv")
-sp <- ggplot(PC1_group_dotplot, aes(x = PC1_NPC, y = PC1_DAN, color = group)) +
-  geom_point(aes(color = Group), alpha = 0.6) +
-  scale_color_manual(values = c('Blue', 'gray', 'Red')) +
-  theme(
-    panel.background = element_rect(fill = 'transparent'),
-    plot.background = element_rect(fill = 'transparent', color = NA),
-    panel.grid.major = element_line(color = NA),
-    panel.grid.minor = element_blank(),
-    legend.background = element_rect(fill = 'transparent'),
-    legend.box.background = element_rect(fill = 'transparent'),
-    panel.border = element_rect(colour = "black", fill = NA)
-  )
-sp
 ```
 
 
