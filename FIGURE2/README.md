@@ -434,6 +434,8 @@ cd2f7547ec62ad6f66445135363e8802  mega_mDAN.D30_inter_q30.hic (3.2GB)
 ## Allelic Imbalance of PD SNPs
 
 
+For the correction of mapping bias of the reference allele, we used [**WASP**](https://github.com/bmvdgeijn/WASP). Details are in `WASP.md`.
+
 ``` r
 PD_rSNPs_254 <- read_tsv("../SNPs/254rSNPs_GWAS_pval_rsID.bed", 
                          col_names = c("chr", "start", "end", "SNP_position", "name"))
@@ -445,7 +447,7 @@ searchArea_254 <- makeGRangesFromDataFrame(PD_rSNPs_254,
                                            keep.extra.columns = TRUE)
 
 reads_254 <- impBamGAL(UserDir = "ATAC_BAMs", 
-                       files = c("D15_het55_merge_rmdup_sort.bam", "D30_het55_merge_rmdup_sort.bam", "D50_het55_merge_rmdup_sort.bam" , "smNPC_het55_merge_rmdup_sort.bam"),
+                       files = c("D15_merge_rmdup_sort.bam", "D30_merge_rmdup_sort.bam", "D50_merge_rmdup_sort.bam" , "smNPC_merge_rmdup_sort.bam"),
                        searchArea = searchArea_254, 
                        verbose = TRUE)
 
