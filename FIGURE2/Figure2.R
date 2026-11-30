@@ -59,19 +59,6 @@ plotText(
 )
 
 
-#### PANEL B -                                                           #######
-# text B
-plotText(
-  label = "B",
-  fontsize = 12,
-  fontfamily = "Helvetica",
-  x = 3.125,
-  y = 0.5,
-  just = "left",
-  default.units = "inches",
-  fontface = "bold"
-)
-
 #### PANEL C -                ##################################################
 # text C
 plotText(
@@ -112,24 +99,10 @@ plotText(
   fontface = "bold"
 )
 
-# Load the picture prepared in Biorender
-Fig2E_pip <- readPNG("Figure2_PanelE.png")
 
-# Plot Figure 2A - Pipeline
-plotRaster(
-  image = Fig2E_pip,
-  x = 0.5,
-  y = 4.1,
-  width = 3,
-  height = 3,
-  just = c("left", "top"),
-  interpolate = TRUE
-)
-
-
-#### PANEL F ###################################################################
+#### PANEL B ###################################################################
 plotText(
-  label = "F",
+  label = "B",
   fontsize = 12,
   fontfamily = "Helvetica",
   x = 3.75,
@@ -375,23 +348,11 @@ plotText(
   fontsize = 6
 )
 
-#### PANEL G ###################################################################
+
+#### PANEL D ###################################################################
 
 plotText(
-  label = "G",
-  fontsize = 12,
-  fontfamily = "Helvetica",
-  x = 0.25,
-  y = 7.75,
-  just = "left",
-  default.units = "inches",
-  fontface = "bold"
-)
-
-#### PANEL H ###################################################################
-
-plotText(
-  label = "H",
+  label = "D",
   fontsize = 12,
   fontfamily = "Helvetica",
   x = 2,
@@ -460,10 +421,10 @@ plotGG(
   default.units = "inches"
 )
 
-#### PANEL I ###################################################################
+#### PANEL E ###################################################################
 
 plotText(
-  label = "I",
+  label = "E",
   fontsize = 12,
   fontfamily = "Helvetica",
   x = 4.2,
