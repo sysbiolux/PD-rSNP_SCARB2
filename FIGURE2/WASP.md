@@ -53,7 +53,6 @@ with `params.json`:
 }
 ```
 
-
 ### To correct for mappability bias
 
 TH-REP1 was called using `HaplotypeCaller` from GATK.
@@ -62,10 +61,9 @@ TH-REP1 was called using `HaplotypeCaller` from GATK.
 
 TH-REP2 and TH-REP2-SNP-BAG3 were set as the normal and tumor sample respectively in `Strelka2`. The resulting somatic mutations that passed the Strelka2 internal filter were 6050 out of 792 411 differences to TH-REP2. The inserted mutation in the BAG3 promoter (chr10:119651405, C>T) was confirmed with a coverage of 46X.
 
-
 #### Phasing the VCF from HaplotypeCaller
 
-Using https://whatshap.readthedocs.io/en/latest/guide.html
+Using <https://whatshap.readthedocs.io/en/latest/guide.html>
 
 ``` bash
 micromamba create -c conda-forge -c bioconda  -n whatshap whatshap
@@ -82,14 +80,13 @@ whatshap phase -o WT.gatk.variants.phased.vcf --reference=GRCh38_r102.fasta  --o
   sarek_results/variant_calling/haplotypecaller/WT/WT.haplotypecaller.filtered.vcf.gz sarek_results/preprocessing/recalibrated/WT/WT.recal.cram
 
 bcftools norm -m- -f GRCh38_r102.fasta WT.gatk.variants.phased.vcf -Oz -o WT.gatk.variants.phased.norm.vcf
-# Lines   total/split/joined/realigned/mismatch_removed/dup_removed/skipped:	5443877/86830/0/41518/0/0/0
+# Lines   total/split/joined/realigned/mismatch_removed/dup_removed/skipped: 5443877/86830/0/41518/0/0/0
 bgzip WT.gatk.variants.phased.norm.vcf
 bcftools view --phased WT.gatk.variants.phased.norm.vcf.gz -Oz -o WT.gatk.variants.phased.only.norm.vcf.gz
 bcftools index -t WT.gatk.variants.phased.only.norm.vcf.gz
 ```
 
 ## Correction for mapping bias in allelic imbalance
-
 
 [**WASP**](https://github.com/bmvdgeijn/WASP) is a tool that will generate reads with alternated bases at heterozygous snps. Unfortunately, the version 1 cannot be installed easily and version 2 (developed in Rust) is in development and currently not working.
 
@@ -110,8 +107,7 @@ Numpy syntax: in `WASP/mapping/snptable.py`, replace both occurrences of `dtype=
 
 In `WASP/mapping/find_intersecting_snps.py`, line 806, replace for `idx_idxs = np.nonzero(np.isin(snp_idx[i], snp_idx[(i+1) % 2]))[0]`
 
-Then, protocol is from: https://github.com/bmvdgeijn/WASP/tree/master/mapping
-
+Then, protocol is from: <https://github.com/bmvdgeijn/WASP/tree/master/mapping>
 
 ### Step1
 
@@ -172,7 +168,6 @@ bwa sampe GRCh38.p1.fasta ${FOLDER}/remap.fq1.gz.sai \
 
 Filter reads
 
-
 ``` bash
 python WASP/mapping/filter_remapped_reads.py \
   ${FOLDER}/*.to.remap.bam \
@@ -181,7 +176,6 @@ python WASP/mapping/filter_remapped_reads.py \
 samtools sort -@ 3 -o ${FOLDER}/filter_sort.bam \
   ${FOLDER}/filter.bam
 ```
-
 
 ### Step 5
 
@@ -199,7 +193,6 @@ samtools index ${FOLDER}/merge_sort.bam
 ### Step 6
 
 WASP own remove duplicates tool
-
 
 ``` bash
 python WASP/mapping/rmdup_pe.py \

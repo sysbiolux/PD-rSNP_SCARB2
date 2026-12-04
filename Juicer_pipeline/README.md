@@ -1,6 +1,5 @@
 # LowC Juicer All Replicates
 
-
 - Deborah Gérard / Aurélien Ginolhac (merge replicates)
 - University of Luxembourg - FSTM - DLSM - Systems Biology group - Epigenetics team
 - 08 July, 2025
@@ -14,7 +13,6 @@ ssh aion-cluster
 # Book some ressources for the installation
 si
 ```
-
 
 ``` bash
 # Load modules to use Python3
@@ -87,6 +85,7 @@ chmod 750 N3*
 ```
 
 #### *2. Run Juicer*
+
 Run the batch script for juicer
 
 ``` bash
@@ -142,7 +141,7 @@ Display the script
 cat /Volumes/deborah.gerard/Documents/epifunc/LowC_Juicer/scripts/Juicer_launcher.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J Juicer_pipeline_fromBAM
 #SBATCH --mail-type=begin,end,fail
@@ -250,7 +249,7 @@ rsync -avzP --no-p --no-g --chmod=ug=rwX $SCRATCH/LowC_mDAN.D30_03/aligned $SCRA
 
 #### *3. Merge 3 biological replicates of smNPC into a mega map. Do the same for the mDAN D30*
 
-Create a juicer apptainer image following https://github.com/aidenlab/juicer/tree/main/Docker:
+Create a juicer apptainer image following <https://github.com/aidenlab/juicer/tree/main/Docker>:
 
 don't mount home but bind the current project folder in the container
 

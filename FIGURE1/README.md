@@ -1,7 +1,7 @@
 
 ## Creating contact matrices with HicExplorer (h5 format)
 
-Using https://hicexplorer.readthedocs.io/en/latest/
+Using <https://hicexplorer.readthedocs.io/en/latest/>
 
 Work on HPC after installing hicexplorer in a micromamba environment
 
@@ -37,13 +37,11 @@ for FOLDER in LowC_mDAN.D30_0? LowC_smNPC_0?
   --restrictionCutFile /work/projects/lowc_mdan/hg38_MboI.bed --threads 8 --inputBufferSize 400000 \
   --genomeAssembly hg38 --minMappingQuality 15
 done
-
 ```
 
 Send over the `.h5` files to Jafar Sharif for downstream analysis.
 
-
-### RNA-seq signal 
+### RNA-seq signal
 
 500kb bins needed for correlation with Hi-C data
 
@@ -88,7 +86,6 @@ saveRDS(fc, "rna_seq_500k_bins_fc.rds")
 
 ```
 
-
 ## Compartment analysis and TAD calling by Jafar Sharif
 
 ### Sum matrices
@@ -97,7 +94,6 @@ saveRDS(fc, "rna_seq_500k_bins_fc.rds")
 # hicexplorer, version 3.7.2, bioconda python3.8
 $ hicSumMatrices -m replicate1_10kb.h5 replicate2_10kb.h5 replicate3_10kb.h5  -o merged_10kb.h5
 ```
-
 
 ### merge matrix bins
 
@@ -145,7 +141,6 @@ $ python src/get_pentad_distance.py corrected_merged_500kb.cool corrected_merged
 $ python src/plot_pentad.py corrected_merged_500kb_distance.json --title corrected_merged_500kb_distance --out_pref corrected_merged_500kb_distance_plot --vmin "lower limit" --vmax "upper limit"
 ```
 
-
 ### pentads heatmap plot
 
 RStudio, R version 4.2.1
@@ -176,5 +171,3 @@ heatmap.2(
   density.info = 'none'
 )
 ```
-
-

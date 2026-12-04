@@ -1,9 +1,8 @@
-## PD SNPs
+# PD SNPs
 
 Comparison of our SNPs to:
 
-Fine-mapping of Parkinson’s disease susceptibility loci identifies putative causal variants. Brian M Schilder, Towfique Raj. https://doi.org/10.1093/hmg/ddab294 
-
+Fine-mapping of Parkinson’s disease susceptibility loci identifies putative causal variants. Brian M Schilder, Towfique Raj. <https://doi.org/10.1093/hmg/ddab294>
 
 Using their SuppData `tables1_ddab294.xlsx`. Check overlap based on rsID:
 

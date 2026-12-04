@@ -5,13 +5,10 @@ date: "31 January, 2025"
 
 ### Low-C data processing for STARE analysis
 
-
-
 Low-C technique have been applied to 110K TH REP1 mCHERRY smNPC (3 biological replicates), 110K TH REP1 mCHERRY mDANs differentiated for 30 days (1 biological replicate) using [Reinhardt differentiation protocol](https://doi.org/10.1371/journal.pone.0059252).
 
 A Python environment has been set up to run the [FAN-C software](https://github.com/vaquerizaslab/fanc).\
 FAN-C requires the installation of HDF5
-
 
 ``` bash
 # In a specific directory
@@ -35,7 +32,6 @@ make install
 
 Create the virtual Python environment
 
-
 ``` bash
 # Load modules to use Python3
 module load lang/Python/3.8.6-GCCcore-10.2.0
@@ -55,7 +51,6 @@ fanc --version
 
 There is an error "ImportError: cannot import name 'GC' from 'Bio.SeqUtils'. The version of biopython is 1.83 and the GC function is still present in the 1.75 version but I cannot find it in the 1.83 version. Remove the 1.83 version and install the 1.75.
 
-
 ``` bash
 # Uninstall the 1.83 version
 pip uninstall biopython
@@ -65,7 +60,6 @@ pip install biopython==1.75
 ```
 
 Check FAN-C now
-
 
 ``` bash
 fanc --version
@@ -77,19 +71,17 @@ fanc --version
 
 Run the script for the 1st biological replicate (smNPC (N1 + N2) and mDAN D30 (N1))
 
-
 ``` bash
 sbatch $SCRATCH/LowC_smNPC_THpos_neur/scripts/fastqc.sh
 ```
 
 Display the script
 
-
 ``` bash
 cat ~/Desktop/Manuscript_1/FIGURE1/scripts/fastqc.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J N1_smNPC_mDAN_fastqc
 #SBATCH --mail-type=begin,end,fail
@@ -108,21 +100,23 @@ fastqc --v
 # Perform quality control using fastqc module.
 for i in $SCRATCH/LowC_smNPC_THpos_neur/fastq/*.gz
 do
-	fastqc -o $SCRATCH/LowC_smNPC_THpos_neur/FASTQC_res/ $i
+ fastqc -o $SCRATCH/LowC_smNPC_THpos_neur/FASTQC_res/ $i
 done
 ```
+
 Since I have to use the same genome version as the one used for the ATACseq data and as it contains a lot of contigs that are irrelevant for downstream Hi-C analysis, limit the analysis to the canonical chromosomes and use the `fanc fragments` command first to generate a "map" of canonical chromosomes that will be passed to `fanc auto` using the `-g` parameter.
 
 ``` bash
 sbatch $SCRATCH/LowC_smNPC_THpos_neur/scripts/FANC_in_silico_digestion.sh   # Takes 5 minutes booking a full node on iris
 ```
+
 Display the script
 
 ``` bash
 cat ~/Desktop/Manuscript_1/FIGURE1/scripts/FANC_in_silico_digestion.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J N1_smNPC_mDAN_in_silico_digestion
 #SBATCH --mail-type=begin,end,fail
@@ -153,6 +147,7 @@ deactivate
 ```
 
 #### *2. Run FAN-C in auto mode to do the mapping, normalisation and generating hic matrices*
+
 Process each of the biological replicates separately as suggested by [the FAN-C authors](https://github.com/vaquerizaslab/fanc/issues/24).  
 
 Run the script for the 1st biological replicate (smNPC and mDAN D30).
@@ -167,7 +162,7 @@ Display the script
 cat ~/Desktop/Manuscript_1/FIGURE1/scripts/FANC_launcher_N1.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J FANC_N2_smNPC_N1_mDAN_smNPC_Op
 #SBATCH --mail-type=begin,end,fail
@@ -226,7 +221,7 @@ deactivate
 
 The run is done for N1_smNPC but not for N1_TH^+^ day 30 neurons (max 48 hours on qos batch on iris).  
 
-Run the script for the 1st biological replicate of neurons, the 2nd biological replicate of smNPC and the smNPC sample that has been generated during the optimisation 
+Run the script for the 1st biological replicate of neurons, the 2nd biological replicate of smNPC and the smNPC sample that has been generated during the optimisation
 
 ``` bash
 sbatch $SCRATCH/LowC_smNPC_THpos_neur/scripts/FANC_launcher_N1_TH_N2_smNPC.sh
@@ -238,7 +233,7 @@ Display the script
 cat ~/Desktop/Manuscript_1/FIGURE1/scripts/FANC_launcher_N1_TH_N2_smNPC.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J FANC_N2_smNPC_N1_mDAN_smNPC_Op
 #SBATCH --mail-type=begin,end,fail
@@ -353,7 +348,7 @@ Display the script
 cat ~/Desktop/Manuscript_1/FIGURE1/scripts/FANC_hic_to_juicer.sh
 ```
 
-```
+``` bash
 #!/bin/bash -l
 #SBATCH -J FANC_hic_to_juicer
 #SBATCH --mail-type=begin,end,fail
@@ -405,12 +400,11 @@ rm -rf $SCRATCH/tempfiles/*
 deactivate
 ```
 
-
 #### Merge 3 biological replicates of smNPC into a mega map. Do the same for the mDAN D30
 
-Recap from https://github.com/sysbiolux/PD-rSNP_SCARB2/tree/master/Juicer_pipeline:
+Recap from <https://github.com/sysbiolux/PD-rSNP_SCARB2/tree/master/Juicer_pipeline>:
 
-Create a juicer apptainer image following https://github.com/aidenlab/juicer/tree/main/Docker:
+Create a juicer apptainer image following <https://github.com/aidenlab/juicer/tree/main/Docker>:
 
 ``` bash
 module load tools/Apptainer
@@ -430,9 +424,7 @@ cd2f7547ec62ad6f66445135363e8802  mega_mDAN.D30_inter_q30.hic (3.2GB)
 5908d20f63151318cd52ef01292a830f  mega_smNPC_inter_q30.hic (7.2GB)
 ```
 
-
 ## Allelic Imbalance of PD SNPs
-
 
 For the correction of mapping bias of the reference allele, we used [**WASP**](https://github.com/bmvdgeijn/WASP). Details are in `WASP.md`.
 
@@ -499,7 +491,7 @@ rSNP.254_in_E19D017a78 <- as.data.frame(rSNP.254_in_E19D017a78) |>
 rSNP.254_in_E19D017a78
 ```
 
-```
+``` bash
 # A tibble: 242 × 10
    seqnames    start      end width strand name       REF   ALT   FILTER E19D017a78                                                         
    <fct>       <int>    <int> <int> <fct>  <chr>      <chr> <chr> <chr>  <chr>                                                              
@@ -525,7 +517,7 @@ rSNP.254_in_E19D017a78 |>
   summarise(GT.num = n(), .by = Genotype) 
 ```
 
-```
+``` bash
 # A tibble: 5 × 2
   Genotype GT.num
   <chr>     <int>
@@ -598,7 +590,6 @@ PDrSNPs_54_het.ASE.chisq |>
 # 42 among 54 PD-rSNPs show allelic imbalance before correction for multiple testing
 write_tsv(PDrSNPs_54_het.ASE.chisq, "Gerard_et_al_2026/FIGURE2/PDrSNPs_54_het.ASE.chisq.tsv")
 ```
-
 
 ### PD SNPs with allelic imbalance
 
