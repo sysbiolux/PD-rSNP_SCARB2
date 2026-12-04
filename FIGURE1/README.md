@@ -1,11 +1,10 @@
-
-## Creating contact matrices with HicExplorer (h5 format)
+# Creating contact matrices with HicExplorer (h5 format)
 
 Using <https://hicexplorer.readthedocs.io/en/latest/>
 
 Work on HPC after installing hicexplorer in a micromamba environment
 
-### Prepare restriction sites file
+## Prepare restriction sites file
 
 ``` bash
 micromamba activate hicexp # v3.7.6
@@ -13,7 +12,7 @@ seqtk  seq -l 120 juicer/references/GRCh38.genome.fa.gz > GRCh38.genome.fa
 hicFindRestSite -f GRCh38.genome.fa -p GATC -o hg38_MboI.bed
 ```
 
-### Align reads and build contact matrices
+## Align reads and build contact matrices
 
 ``` bash
 # for each replicate
@@ -41,7 +40,7 @@ done
 
 Send over the `.h5` files to Jafar Sharif for downstream analysis.
 
-### RNA-seq signal
+## RNA-seq signal
 
 500kb bins needed for correlation with Hi-C data
 
@@ -92,82 +91,82 @@ saveRDS(fc, "rna_seq_500k_bins_fc.rds")
 
 ``` bash
 # hicexplorer, version 3.7.2, bioconda python3.8
-$ hicSumMatrices -m replicate1_10kb.h5 replicate2_10kb.h5 replicate3_10kb.h5  -o merged_10kb.h5
+hicSumMatrices -m LowC_smNPC_01_10kb.h5 LowC_smNPC_03_10kb.h5 -o LowC_smNPC_01_03_merged_10kb.h5
+hicSumMatrices -m LowC_mDAN.D30_01_10kb.h5 LowC_mDAN.D30_03_10kb.h5 -o LowC_mDAN.D30_01_03_merged_10kb.h5
 ```
 
 ### merge matrix bins
 
 ``` bash
 # hicexplorer, version 3.7.2, bioconda python3.8
-$ hicMergeMatrixBins -m merged_10kb.h5 --numBins 5 -o merged_50kb.h5
-$ hicMergeMatrixBins -m merged_10kb.h5 --numBins 50 -o merged_500kb.h5
+hicMergeMatrixBins -m LowC_smNPC_01_03_merged_10kb.h5 --numBins 5 -o LowC_smNPC_01_03_merged_50kb.h5
+hicMergeMatrixBins -m LowC_smNPC_01_03_merged_10kb.h5 --numBins 100 -o LowC_smNPC_01_03_merged_1mb.h5
+hicMergeMatrixBins -m LowC_smNPC_01_03_merged_10kb.h5 --numBins 200 -o LowC_smNPC_01_03_merged_2mb.h5
+
+hicMergeMatrixBins -m LowC_mDAN.D30_01_03_merged_10kb.h5 --numBins 5 -o LowC_mDAN.D30_01_03_merged_50kb.h5
+hicMergeMatrixBins -m LowC_mDAN.D30_01_03_merged_10kb.h5 --numBins 100 -o LowC_mDAN.D30_01_03_merged_1mb.h5
+hicMergeMatrixBins -m LowC_mDAN.D30_01_03_merged_10kb.h5 --numBins 200 -o LowC_mDAN.D30_01_03_merged_2mb.h5
 ```
 
 ### correct matrices
 
 ``` bash
-# hicexplorer, version 3.7.2, bioconda python3.8
-$ hicCorrectMatrix diagnostic_plot -m merged_10kb.h5 --plotName diagnostic_plot_merged_10kb.png --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
-$ hicCorrectMatrix correct -m merged_10kb.h5 --filterThreshold "lower limit" "upper limit" --perchr -o corrected_merged_10kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
-$ hicCorrectMatrix correct -m merged_50kb.h5 --filterThreshold "lower limit" "upper limit" --perchr -o corrected_merged_50kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
-$ hicCorrectMatrix correct -m merged_500kb.h5 --filterThreshold "lower limit" "upper limit" --perchr -o corrected_merged_500kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+# matrix diagnostic plot
+hicCorrectMatrix diagnostic_plot -m LowC_smNPC_01_03_merged_10kb.h5 --plotName diagnostic_plot_LowC_smNPC_01_03_merged_10kb.png --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix diagnostic_plot -m LowC_mDAN.D30_01_03_merged_10kb.h5 --plotName diagnostic_plot_LowC_mDAN.D30_01_03_merged_10kb.png --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+
+# correct matrix
+hicCorrectMatrix correct -m LowC_smNPC_01_03_merged_10kb.h5 --filterThreshold -3.4114711111111116 4 --perchr -o corrected_LowC_smNPC_01_03_merged_10kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_smNPC_01_03_merged_50kb.h5 --filterThreshold -3.4114711111111116 4 --perchr -o corrected_LowC_smNPC_01_03_merged_50kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_smNPC_01_03_merged_1mb.h5 --filterThreshold -3.4114711111111116 4 --perchr -o corrected_LowC_smNPC_01_03_merged_1mb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_smNPC_01_03_merged_2mb.h5 --filterThreshold -3.4114711111111116 4 --perchr -o corrected_LowC_smNPC_01_03_merged_2mb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+
+hicCorrectMatrix correct -m LowC_mDAN.D30_01_03_merged_10kb.h5 --filterThreshold -6.057491785714285 4 --perchr -o corrected_LowC_mDAN.D30_01_03_merged_10kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_mDAN.D30_01_03_merged_50kb.h5 --filterThreshold -6.057491785714285 4 --perchr -o corrected_LowC_mDAN.D30_01_03_merged_50kb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_mDAN.D30_01_03_merged_1mb.h5 --filterThreshold -6.057491785714285 4 --perchr -o corrected_LowC_mDAN.D30_01_03_merged_1mb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
+hicCorrectMatrix correct -m LowC_mDAN.D30_01_03_merged_2mb.h5 --filterThreshold -6.057491785714285 4 --perchr -o corrected_LowC_mDAN.D30_01_03_merged_2mb.h5 --chromosomes chr1 chr2 chr3 chr4 chr5 chr6 chr7 chr8 chr9 chr10 chr11 chr12 chr13 chr14 chr15 chr16 chr17 chr18 chr19 chr20 chr21 chr22 chrX
 ```
 
 ### convert format
 
 ``` bash
 # hicexplorer, version 3.7.2, bioconda python3.8
-$ hicConvertFormat -m corrected_merged_10kb.h5 --inputFormat h5 --outputFormat cool -o corrected_merged_10kb.cool
-$ hicConvertFormat -m corrected_merged_50kb.h5 --inputFormat h5 --outputFormat cool -o corrected_merged_50kb.cool
-$ hicConvertFormat -m corrected_merged_500kb.h5 --inputFormat h5 --outputFormat cool -o corrected_merged_500kb.cool
+hicConvertFormat -m corrected_LowC_smNPC_01_03_merged_1mb.h5 --inputFormat h5 --outputFormat cool -o corrected_LowC_smNPC_01_03_merged_1mb.cool
+hicConvertFormat -m corrected_LowC_smNPC_01_03_merged_2mb.h5 --inputFormat h5 --outputFormat cool -o corrected_LowC_smNPC_01_03_merged_2mb.cool
+
+hicConvertFormat -m corrected_LowC_mDAN.D30_01_03_merged_1mb.h5 --inputFormat h5 --outputFormat cool -o corrected_LowC_mDAN.D30_01_03_merged_1mb.cool
+hicConvertFormat -m corrected_LowC_mDAN.D30_01_03_merged_2mb.h5 --inputFormat h5 --outputFormat cool -o corrected_LowC_mDAN.D30_01_03_merged_2mb.cool
 ```
 
 ### find TADs
 
 ``` bash
 # hicexplorer, version 3.7.2, bioconda python3.8
-$ hicFindTADs -m corrected_merged_10kb.h5 --minDepth 30000 --maxDepth 60000 --numberOfProcessors 16 --outPrefix matrix_10kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
+hicFindTADs -m corrected_LowC_smNPC_01_03_merged_10kb.h5 --minDepth 150000 --maxDepth 300000 --numberOfProcessors 16 --outPrefix corrected_LowC_smNPC_01_03_merged_10kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
+hicFindTADs -m corrected_LowC_smNPC_01_03_merged_50kb.h5 --minDepth 750000 --maxDepth 1500000 --numberOfProcessors 16 --outPrefix corrected_LowC_smNPC_01_03_merged_50kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
+hicFindTADs -m corrected_LowC_mDAN.D30_01_03_merged_10kb.h5 --minDepth 150000 --maxDepth 300000 --numberOfProcessors 16 --outPrefix LowC_mDAN.D30_01_03_merged_10kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
+hicFindTADs -m corrected_LowC_mDAN.D30_01_03_merged_50kb.h5 --minDepth 750000 --maxDepth 1500000 --numberOfProcessors 16 --outPrefix LowC_mDAN.D30_01_03_merged_50kb --minBoundaryDistance 200000 --correctForMultipleTesting fdr --threshold 0.05
 ```
 
-### calculation of intra- or inter- compartment strengths
+### fancplot
 
 ``` bash
-# pentad, https://github.com/magnitov/pentad, python3.7
-# cis calculation (intra-compartment interactions)
-$ python src/get_pentad_cis.py corrected_merged_500kb.cool corrected_merged_500kb_PC1.txt --out_pref corrected_merged_500kb_cis
-$ python src/plot_pentad.py  corrected_merged_500kb_cis.json --title corrected_merged_500kb_cis --out_pref corrected_merged_500kb_cis_plot --vmin "lower limit" --vmax "upper limit"
-# distance calculation (inter-compartment interactions)
-$ python src/get_pentad_distance.py corrected_merged_500kb.cool corrected_merged_500kb_PC1.txt --out_pref corrected_merged_500kb_distance --distance 10 25
-$ python src/plot_pentad.py corrected_merged_500kb_distance.json --title corrected_merged_500kb_distance --out_pref corrected_merged_500kb_distance_plot --vmin "lower limit" --vmax "upper limit"
+fancplot -o plot/LowC_smNPC_01_03_merged_10kb_chr4_90,600,000-91,100,000.png chr4:90,600,000-91,100,000 -p triangular -e -vmin -2 -vmax 2 -c RdBu_r cool/corrected_LowC_smNPC_01_03_merged_10kb.cool
+fancplot -o plot/LowC_mDAN_01_03_merged_10kb_chr4_90,600,000-91,100,000.png chr4:90,600,000-91,100,000 -p triangular -e -vmin -2 -vmax 2 -c RdBu_r cool/corrected_LowC_mDAN.D30_01_03_merged_10kb.cool
 ```
 
-### pentads heatmap plot
+### Plotting TAD insulation
 
-RStudio, R version 4.2.1
+``` bash
+computeMatrix reference-point -S corrected_LowC_smNPC_01_03_merged_50kb.bw -R corrected_LowC_smNPC_01_03_merged_50kb_domains.bed -m 100000 -a 50000 -b 50000
+computeMatrix reference-point -S Corrected_LowC_mDAN.D30_01_03_merged_50kb.bw -R corrected_LowC_mDAN.D30_01_03_merged_50kb_domains.bed -m 100000 -a 50000 -b 50000
+```
+
+### boxplot generation
 
 ``` r
-library(gplots)
-intra_comp_matrix <- read_csv("R_heatmap_DAN_01_intra_A.csv")
-
-data_matrix <- data.matrix(intra_comp_matrix, rownames.force = NA)
-heatmap.2(
-  data_matrix,
-  dendrogram = 'none',
-  Rowv = FALSE,
-  Colv = FALSE,
-  trace = 'none',
-  col = colorRampPalette(c('royalblue1', 'white', 'firebrick2'))(1000),
-  breaks = seq(0.7, 1.2, length.out = 1001),
-  density.info = 'none'
-)
-heatmap.2(
-  data_matrix,
-  dendrogram = 'none',
-  Rowv = FALSE,
-  Colv = FALSE,
-  trace = 'none',
-  col = colorRampPalette(c('springgreen4', 'white', 'lightpink3'))(1000),
-  breaks = seq(-0.2, 0.2, length.out = 1001),
-  density.info = 'none'
-)
+boxplot (TAD_length, col = c ("navyblue", "blue"), ylim = c (0, 5000000))
+smNPC <- TAD_length [[1]]
+mDAN <- TAD_length [[2]]
+t.test (smNPC, mDAN)
 ```
